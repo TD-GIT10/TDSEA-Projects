@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal Link Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="top-actions">
+        <div class="edit-action-group">
+          <button class="icon-btn mode-toggle" id="modeToggleBtn" aria-label="Toggle light and dark mode" title="Toggle light and dark mode">
+            <span class="mode-icon moon">
+              <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+            </span>
+            <span class="mode-icon sun">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5v2.2"></path><path d="M12 19.3v2.2"></path><path d="M4.7 4.7l1.5 1.5"></path><path d="M17.8 17.8l1.5 1.5"></path><path d="M2.5 12h2.2"></path><path d="M19.3 12h2.2"></path><path d="M4.7 19.3l1.5-1.5"></path><path d="M17.8 6.2l1.5-1.5"></path></svg>
+            </span>
+          </button>
+          <button class="icon-btn" id="editToggleBtn" aria-label="Edit page" title="Edit page">
+            <svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5-4-4L4 16v4z"></path><path d="M14.5 5.5l4 4"></path></svg>
+          </button>
+          <button class="icon-btn hidden" id="confirmEditBtn" aria-label="Confirm edits" title="Confirm edits">
+            <svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"></path></svg>
+          </button>
+          <button class="icon-btn hidden" id="cancelEditBtn" aria-label="Cancel edits" title="Cancel edits">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+          </button>
+        </div>
+
+        <div class="control-pill dropdown" id="themeControl">
+          <button class="dropdown-trigger" id="themeTrigger" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="dropdown-label">Theme</span>
+            <span class="dropdown-value" id="themeValue">Ocean</span>
+          </button>
+          <div class="dropdown-menu" id="themeMenu">
+            <button class="dropdown-option" type="button" data-theme="ocean">Ocean</button>
+            <button class="dropdown-option" type="button" data-theme="sunset">Sunset</button>
+            <button class="dropdown-option" type="button" data-theme="forest">Forest</button>
+            <button class="dropdown-option" type="button" data-theme="lavender">Lavender</button>
+          </div>
+        </div>
+
+        <div class="control-pill dropdown" id="shapeControl">
+          <button class="dropdown-trigger" id="shapeTrigger" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="dropdown-label">Shape</span>
+            <span class="dropdown-value" id="shapeValue">Oval</span>
+          </button>
+          <div class="dropdown-menu" id="shapeMenu">
+            <button class="dropdown-option" type="button" data-shape="oval">Oval</button>
+            <button class="dropdown-option" type="button" data-shape="circle">Circle</button>
+          </div>
+        </div>
+      </div>
+
+      <main class="hub-card">
+      <img id="profileImage" class="profile-img" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80" alt="Profile placeholder" />
+
+      <header><h1 id="nameDisplay">[Insert Name]</h1></header>
+      <p id="bioDisplay">[Insert 1-sentence bio such as Highschool Gamer or Web Developer]</p>
+
+      <section class="link-list" id="linkList" aria-label="Social links"></section>
+
+      <section class="editor-panel hidden" id="editorPanel">
+        <div class="editor-grid">
+          <label>Name<input id="nameInput" type="text" /></label>
+          <label>Bio<input id="bioInput" type="text" /></label>
+          <label>Profile image URL<input id="imageInput" type="text" /></label>
+          <div id="linkEditorList"></div>
+        </div>
+        <div class="editor-actions">
+          <button class="pill-btn" id="addLinkBtn" type="button">Add Link</button>
+          <button class="pill-btn" id="saveBtn" type="button">Save</button>
+          <button class="pill-btn" id="cancelEditorBtn" type="button">Cancel</button>
+        </div>
+      </section>
+      </main>
+    </div>
+
+    <script>
+      const themePresets = {
+        ocean: {
+          dark: { bgTop: '#07111f', bgBottom: '#244060', accent: '#38bdf8', accent2: '#6366f1' },
+          light: { bgTop: '#f1f9ff', bgBottom: '#cfe8ff', accent: '#0ea5e9', accent2: '#4f46e5' }
+        },
+        sunset: {
+          dark: { bgTop: '#2b0f2a', bgBottom: '#f97316', accent: '#fb923c', accent2: '#ef4444' },
+          light: { bgTop: '#fff7ed', bgBottom: '#ffd8b2', accent: '#f97316', accent2: '#d946ef' }
+        },
+        forest: {
+          dark: { bgTop: '#052e16', bgBottom: '#166534', accent: '#22c55e', accent2: '#0f766e' },
+          light: { bgTop: '#f2fff7', bgBottom: '#d8f5de', accent: '#16a34a', accent2: '#0f766e' }
+        },
+        lavender: {
+          dark: { bgTop: '#24123b', bgBottom: '#7c3aed', accent: '#a78bfa', accent2: '#ec4899' },
+          light: { bgTop: '#fcf7ff', bgBottom: '#e9dcff', accent: '#8b5cf6', accent2: '#ec4899' }
+        }
+      };
+
+      const defaultState = {
+        name: '[Insert Name]',
+        bio: '[Insert 1-sentence bio such as Highschool Gamer or Web Developer]',
+        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+        theme: 'ocean',
+        shape: 'oval',
+        links: [
+          { text: 'YouTube', url: '#', icon: 'data:image/png;base64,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' },
+          { text: 'Instagram', url: '#', icon: 'data:image/jpeg;base64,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' },
+          { text: 'GitHub', url: '#', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLUiPbSeUuyRdct4F04xKJuVmhBtK8HuizAzFTnYVnqA&s=10' }
+        ]
+      };
+
+      const stateKey = 'linkhub-state';
+      const modeKey = 'linkhub-mode';
+      let currentState = loadState();
+      let draftState = { ...currentState, links: currentState.links.map(link => ({ ...link })) };
+      let isEditing = false;
+      let currentMode = loadMode();
+
+      const elements = {
+        profileImage: document.getElementById('profileImage'),
+        nameDisplay: document.getElementById('nameDisplay'),
+        bioDisplay: document.getElementById('bioDisplay'),
+        linkList: document.getElementById('linkList'),
+        editorPanel: document.getElementById('editorPanel'),
+        editToggleBtn: document.getElementById('editToggleBtn'),
+        confirmEditBtn: document.getElementById('confirmEditBtn'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        themeTrigger: document.getElementById('themeTrigger'),
+        themeValue: document.getElementById('themeValue'),
+        themeMenu: document.getElementById('themeMenu'),
+        shapeTrigger: document.getElementById('shapeTrigger'),
+        shapeValue: document.getElementById('shapeValue'),
+        shapeMenu: document.getElementById('shapeMenu'),
+        nameInput: document.getElementById('nameInput'),
+        bioInput: document.getElementById('bioInput'),
+        imageInput: document.getElementById('imageInput'),
+        linkEditorList: document.getElementById('linkEditorList'),
+        addLinkBtn: document.getElementById('addLinkBtn'),
+        saveBtn: document.getElementById('saveBtn'),
+        cancelEditorBtn: document.getElementById('cancelEditorBtn'),
+        modeToggleBtn: document.getElementById('modeToggleBtn')
+      };
+
+      function loadMode() {
+        try {
+          const stored = localStorage.getItem(modeKey);
+          if (stored === 'light' || stored === 'dark') return stored;
+        } catch (error) {
+          console.error('Unable to read theme mode', error);
+        }
+        return 'dark';
+      }
+
+      function saveMode() {
+        localStorage.setItem(modeKey, currentMode);
+      }
+
+      function applyMode(mode) {
+        currentMode = mode;
+        document.body.dataset.mode = mode;
+        document.documentElement.dataset.mode = mode;
+        document.documentElement.style.colorScheme = mode === 'light' ? 'light' : 'dark';
+        saveMode();
+        const activeTheme = currentState?.theme || draftState?.theme || 'ocean';
+        applyTheme(activeTheme);
+      }
+
+      function loadState() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(stateKey));
+          if (stored) return mergeState(defaultState, stored);
+        } catch (error) {
+          console.error('Unable to read saved state', error);
+        }
+        return defaultState;
+      }
+
+      function mergeState(base, incoming) {
+        return {
+          ...base,
+          ...incoming,
+          links: Array.isArray(incoming.links) && incoming.links.length ? incoming.links : base.links,
+          shape: incoming.shape || base.shape
+        };
+      }
+
+      function saveState() {
+        localStorage.setItem(stateKey, JSON.stringify(currentState));
+      }
+
+      function applyTheme(themeName) {
+        const theme = themePresets[themeName] || themePresets.ocean;
+        const palette = currentMode === 'light' ? theme.light : theme.dark;
+        document.documentElement.style.setProperty('--bg-top', palette.bgTop);
+        document.documentElement.style.setProperty('--bg-bottom', palette.bgBottom);
+        document.documentElement.style.setProperty('--accent', palette.accent);
+        document.documentElement.style.setProperty('--accent-2', palette.accent2);
+      }
+
+      function buildLinkMarkup(link) {
+        const button = document.createElement('a');
+        button.className = `link-btn ${currentState.shape === 'circle' ? 'circle' : 'oval'}`;
+        button.href = link.url || '#';
+        button.target = '_blank';
+        button.rel = 'noopener noreferrer';
+
+        if (currentState.shape === 'circle') {
+          const img = document.createElement('img');
+          img.src = link.icon || 'https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=300&q=80';
+          img.alt = `${link.text} icon`;
+          button.appendChild(img);
+        } else {
+          const img = document.createElement('img');
+          img.src = link.icon || 'https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=300&q=80';
+          img.alt = `${link.text} icon`;
+          const span = document.createElement('span');
+          span.textContent = link.text;
+          button.appendChild(img);
+          button.appendChild(span);
+        }
+
+        return button;
+      }
+
+      function renderLinks() {
+        elements.linkList.innerHTML = '';
+        elements.linkList.classList.toggle('circle-layout', currentState.shape === 'circle');
+        currentState.links.forEach(link => elements.linkList.appendChild(buildLinkMarkup(link)));
+      }
+
+      function renderEditor() {
+        elements.linkEditorList.innerHTML = '';
+        draftState.links.forEach((link, index) => {
+          const card = document.createElement('div');
+          card.style.marginTop = '10px';
+          card.innerHTML = `
+            <label>
+              Link ${index + 1} text
+              <input type="text" class="link-text-input" data-index="${index}" value="${link.text || ''}" />
+            </label>
+            <label>
+              Link ${index + 1} URL
+              <input type="text" class="link-url-input" data-index="${index}" value="${link.url || ''}" />
+            </label>
+            <label>
+              Link ${index + 1} icon image URL
+              <input type="text" class="link-icon-input" data-index="${index}" value="${link.icon || ''}" />
+            </label>
+          `;
+          elements.linkEditorList.appendChild(card);
+        });
+      }
+
+      function render() {
+        applyMode(currentMode);
+        elements.profileImage.src = currentState.image;
+        elements.profileImage.alt = `${currentState.name} profile`;
+        elements.nameDisplay.textContent = currentState.name;
+        elements.bioDisplay.textContent = currentState.bio;
+        updateDropdownLabels();
+        applyTheme(currentState.theme);
+        renderLinks();
+
+        elements.nameInput.value = draftState.name;
+        elements.bioInput.value = draftState.bio;
+        elements.imageInput.value = draftState.image;
+        renderEditor();
+
+        elements.editorPanel.classList.toggle('hidden', !isEditing);
+        elements.editToggleBtn.classList.toggle('hidden', isEditing);
+        elements.confirmEditBtn.classList.toggle('hidden', !isEditing);
+        elements.cancelEditBtn.classList.toggle('hidden', !isEditing);
+      }
+
+      function updateDropdownLabels() {
+        const themeNames = {
+          ocean: 'Ocean',
+          sunset: 'Sunset',
+          forest: 'Forest',
+          lavender: 'Lavender'
+        };
+        const shapeNames = {
+          oval: 'Oval',
+          circle: 'Circle'
+        };
+
+        elements.themeValue.textContent = themeNames[currentState.theme] || 'Ocean';
+        elements.shapeValue.textContent = shapeNames[currentState.shape || 'oval'] || 'Oval';
+      }
+
+      function syncDraftFromInputs() {
+        draftState = {
+          ...draftState,
+          name: elements.nameInput.value,
+          bio: elements.bioInput.value,
+          image: elements.imageInput.value,
+          theme: currentState.theme,
+          shape: currentState.shape || 'oval',
+          links: draftState.links.map(link => ({ ...link }))
+        };
+
+        document.querySelectorAll('.link-text-input').forEach(input => {
+          const index = Number(input.dataset.index);
+          draftState.links[index].text = input.value;
+        });
+        document.querySelectorAll('.link-url-input').forEach(input => {
+          const index = Number(input.dataset.index);
+          draftState.links[index].url = input.value;
+        });
+        document.querySelectorAll('.link-icon-input').forEach(input => {
+          const index = Number(input.dataset.index);
+          draftState.links[index].icon = input.value;
+        });
+
+        currentState = { ...draftState, links: draftState.links.map(link => ({ ...link })) };
+        renderLinks();
+      }
+
+      function startEditing() {
+        draftState = { ...currentState, links: currentState.links.map(link => ({ ...link })) };
+        isEditing = true;
+        render();
+      }
+
+      function cancelEditing() {
+        currentState = { ...draftState, links: draftState.links.map(link => ({ ...link })) };
+        isEditing = false;
+        render();
+      }
+
+      function saveEditing() {
+        currentState = { ...draftState, links: draftState.links.map(link => ({ ...link })) };
+        saveState();
+        isEditing = false;
+        render();
+      }
+
+      function addLink() {
+        draftState.links.push({
+          text: `Link ${draftState.links.length + 1}`,
+          url: '#',
+          icon: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=300&q=80'
+        });
+        syncDraftFromInputs();
+        render();
+      }
+
+      elements.modeToggleBtn.addEventListener('click', () => {
+        const nextMode = currentMode === 'dark' ? 'light' : 'dark';
+        elements.modeToggleBtn.classList.add('is-switching');
+        applyMode(nextMode);
+        window.setTimeout(() => elements.modeToggleBtn.classList.remove('is-switching'), 250);
+      });
+
+      elements.editToggleBtn.addEventListener('click', () => {
+        if (isEditing) {
+          saveEditing();
+        } else {
+          startEditing();
+        }
+      });
+
+      elements.confirmEditBtn.addEventListener('click', saveEditing);
+      elements.cancelEditBtn.addEventListener('click', cancelEditing);
+      elements.cancelEditorBtn.addEventListener('click', cancelEditing);
+      elements.saveBtn.addEventListener('click', saveEditing);
+      elements.addLinkBtn.addEventListener('click', addLink);
+
+      function closeDropdowns() {
+        document.querySelectorAll('.dropdown').forEach(control => control.classList.remove('open'));
+        document.querySelectorAll('.dropdown-trigger').forEach(button => button.setAttribute('aria-expanded', 'false'));
+      }
+
+      function openDropdown(controlId) {
+        closeDropdowns();
+        const control = document.getElementById(controlId);
+        if (control) {
+          control.classList.add('open');
+          const trigger = control.querySelector('.dropdown-trigger');
+          if (trigger) trigger.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      elements.themeTrigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openDropdown('themeControl');
+      });
+
+      elements.shapeTrigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openDropdown('shapeControl');
+      });
+
+      document.querySelectorAll('#themeMenu .dropdown-option').forEach(button => {
+        button.addEventListener('click', () => {
+          draftState.theme = button.dataset.theme;
+          currentState = { ...draftState, links: draftState.links.map(link => ({ ...link })) };
+          saveState();
+          closeDropdowns();
+          render();
+        });
+      });
+
+      document.querySelectorAll('#shapeMenu .dropdown-option').forEach(button => {
+        button.addEventListener('click', () => {
+          draftState.shape = button.dataset.shape;
+          currentState = { ...draftState, links: draftState.links.map(link => ({ ...link })) };
+          closeDropdowns();
+          render();
+        });
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.dropdown')) {
+          closeDropdowns();
+        }
+      });
+
+      document.addEventListener('input', (event) => {
+        if (event.target.matches('.link-text-input, .link-url-input, .link-icon-input, #nameInput, #bioInput, #imageInput')) {
+          syncDraftFromInputs();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
